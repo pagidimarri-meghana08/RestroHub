@@ -1,6 +1,7 @@
 // src/main/java/com/Restroly/qrmenu/common/exception/GlobalExceptionHandler.java
 package com.restroly.qrmenu.common.exception;
 
+import org.springframework.security.authentication.BadCredentialsException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
@@ -65,6 +66,23 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(ex.getStatus()).body(response);
     }
+    @ExceptionHandler(BadCredentialsException.class)
+public ResponseEntity<ErrorResponse> handleBadCredentialsException(
+        BadCredentialsException ex, HttpServletRequest request) {
+
+    log.warn("Bad credentials: {}", ex.getMessage());
+
+    ErrorResponse response = ErrorResponse.builder()
+            .timestamp(LocalDateTime.now())
+            .status(HttpStatus.UNAUTHORIZED.value())
+            .error(HttpStatus.UNAUTHORIZED.getReasonPhrase())
+            .message("Invalid username or password")
+            .path(request.getRequestURI())
+            .traceId(generateTraceId())
+            .build();
+
+    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+}
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidationException(
